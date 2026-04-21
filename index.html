@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route-Finding Production System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Route-Finding Production System</h1>
+            <p class="subtitle">Demonstrating Goal-Based vs Utility-Based Agents</p>
+        </header>
+
+        <main>
+            <!-- System Description -->
+            <section class="system-info">
+                <h2>System Definition</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Initial State</h3>
+                        <p><strong>Current Node:</strong> <span id="initial-state">City A</span></p>
+                        <p class="description">The starting location where the agent begins its journey</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Goal State</h3>
+                        <p><strong>Target Node:</strong> <span id="goal-state">City F</span></p>
+                        <p class="description">The destination the agent must reach</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Production Rules</h3>
+                        <p><strong>Movement Rule:</strong> From any node, move to directly connected nodes</p>
+                        <p class="description">Defined by graph edges with associated distances/costs</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent Comparison -->
+            <section class="agents-section">
+                <h2>Agent Types</h2>
+                <div class="agent-grid">
+                    <!-- Goal-Based Agent -->
+                    <div class="agent-card">
+                        <h3>Goal-Based Agent</h3>
+                        <div class="agent-description">
+                            <p><strong>Strategy:</strong> Breadth-First Search (BFS)</p>
+                            <p><strong>Objective:</strong> Reach the goal state as quickly as possible (fewest moves)</p>
+                            <p><strong>Consideration:</strong> Ignores path costs; only minimizes number of steps</p>
+                            <p><strong>Best For:</strong> Scenarios where efficiency in moves matters more than cost</p>
+                        </div>
+                        <button id="run-goal-agent" class="btn btn-primary">Run Goal-Based Agent</button>
+                    </div>
+
+                    <!-- Utility-Based Agent -->
+                    <div class="agent-card">
+                        <h3>Utility-Based Agent</h3>
+                        <div class="agent-description">
+                            <p><strong>Strategy:</strong> Alternative Path Evaluation + Utility Maximization</p>
+                            <p><strong>Objective:</strong> Reach the goal with highest utility score</p>
+                            <p><strong>Consideration:</strong> Compares multiple routes by distance, cost, and travel time</p>
+                            <p><strong>Best For:</strong> Trade-off scenarios where multiple factors matter at once</p>
+                        </div>
+                        <button id="run-utility-agent" class="btn btn-primary">Run Utility-Based Agent</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Environment Simulator -->
+            <section class="simulator-section">
+                <h2>Environment Simulator</h2>
+                <div class="simulator-grid">
+                    <div class="sim-card">
+                        <h3>Route Conditions</h3>
+                        <div class="control-group">
+                            <label for="cost-multiplier">Cost Multiplier: <span id="cost-multiplier-value">1.0</span>x</label>
+                            <input id="cost-multiplier" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label for="time-multiplier">Time Multiplier: <span id="time-multiplier-value">1.0</span>x</label>
+                            <input id="time-multiplier" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label>Blocked Paths</label>
+                            <div id="blocked-edges-list" class="edge-options"></div>
+                        </div>
+                        <div class="sim-actions">
+                            <button id="apply-simulation" class="btn btn-primary">Apply Conditions</button>
+                            <button id="clear-simulation" class="btn btn-secondary">Clear Conditions</button>
+                        </div>
+                        <p id="environment-status" class="environment-status">Cost x1.0, Time x1.0, Blocked: none</p>
+                    </div>
+
+                    <div class="sim-card">
+                        <h3>Run Comparison</h3>
+                        <p>Run both agents in exactly the same environment conditions for fair comparison.</p>
+                        <button id="run-both-agents" class="btn btn-primary">Run Both Agents</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Preset Scenarios -->
+            <section class="scenarios-section">
+                <h2>Preset Scenarios</h2>
+                <p id="scenario-indicator" class="scenario-indicator">Scenario: Custom</p>
+                <div class="scenario-buttons">
+                    <button class="btn btn-scenario" onclick="applyScenario('short')">Short Route (A→C)</button>
+                    <button class="btn btn-scenario" onclick="applyScenario('long')">Long Route (A→F)</button>
+                    <button class="btn btn-scenario" onclick="applyScenario('expensive')">High-Cost Path</button>
+                    <button class="btn btn-scenario" onclick="applyScenario('traffic')">Heavy Traffic</button>
+                    <button class="btn btn-scenario" onclick="applyScenario('blocked')">Blocked Routes</button>
+                </div>
+            </section>
+
+            <!-- Graph Visualization -->
+            <section class="visualization-section">
+                <h2>Network Graph & Execution</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="initial-node-select">Initial State (Start):</label>
+                        <select id="initial-node-select">
+                            <option value="A">City A</option>
+                            <option value="B">City B</option>
+                            <option value="C">City C</option>
+                            <option value="D">City D</option>
+                            <option value="E">City E</option>
+                            <option value="F">City F</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="goal-node-select">Goal State (Destination):</label>
+                        <select id="goal-node-select">
+                            <option value="A">City A</option>
+                            <option value="B">City B</option>
+                            <option value="C">City C</option>
+                            <option value="D">City D</option>
+                            <option value="E">City E</option>
+                            <option value="F" selected>City F</option>
+                        </select>
+                    </div>
+                    <button id="reset-system" class="btn btn-secondary">Reset System</button>
+                </div>
+
+                <div class="visualization">
+                    <canvas id="graph-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- Execution Results -->
+            <section class="results-section">
+                <h2>Agent Execution Results</h2>
+                
+                <div class="results-grid">
+                    <!-- Goal-Based Results -->
+                    <div class="result-card">
+                        <h3>Goal-Based Agent Results</h3>
+                        <div class="result-content">
+                            <div class="result-item">
+                                <label>Status:</label>
+                                <span id="goal-status" class="status-pending">Not Executed</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Path Found:</label>
+                                <span id="goal-path" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Number of Steps:</label>
+                                <span id="goal-steps" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Distance:</label>
+                                <span id="goal-distance" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Cost:</label>
+                                <span id="goal-cost" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Travel Time:</label>
+                                <span id="goal-travel-time" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Path Length:</label>
+                                <span id="goal-path-length" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Nodes Explored:</label>
+                                <span id="goal-explored" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Execution Time:</label>
+                                <span id="goal-time" class="result-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Utility-Based Results -->
+                    <div class="result-card">
+                        <h3>Utility-Based Agent Results</h3>
+                        <div class="result-content">
+                            <div class="result-item">
+                                <label>Status:</label>
+                                <span id="utility-status" class="status-pending">Not Executed</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Path Found:</label>
+                                <span id="utility-path" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Number of Steps:</label>
+                                <span id="utility-steps" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Distance:</label>
+                                <span id="utility-distance" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Cost:</label>
+                                <span id="utility-cost" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Total Travel Time:</label>
+                                <span id="utility-travel-time" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Path Length:</label>
+                                <span id="utility-path-length" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Nodes Explored:</label>
+                                <span id="utility-explored" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Execution Time:</label>
+                                <span id="utility-time" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <label>Utility Score:</label>
+                                <span id="utility-score" class="result-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Analysis -->
+                <div class="comparison-card">
+                    <h3>Agent Comparison Analysis</h3>
+                    <div id="comparison-content" class="comparison-content">
+                        <p style="color: #999;">Run agents to see comparison analysis</p>
+                    </div>
+                </div>
+
+                <!-- Decision Trace - Goal Agent -->
+                <div class="decision-trace-card">
+                    <h3>Goal-Based Agent Decision Process</h3>
+                    <div id="goal-decision-trace" class="decision-trace-content">
+                        <p style="color: #999;">Run agent to see decision steps</p>
+                    </div>
+                </div>
+
+                <!-- Decision Trace - Utility Agent -->
+                <div class="decision-trace-card">
+                    <h3>Utility-Based Agent Decision Process</h3>
+                    <div id="utility-decision-trace" class="decision-trace-content">
+                        <p style="color: #999;">Run agent to see decision steps</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Production Rules Explanation -->
+            <section class="rules-section">
+                <h2>Production Rules</h2>
+                <div class="rules-content">
+                    <p><strong>Rule Structure:</strong> IF [at node X] THEN [can move to node Y with cost Z]</p>
+                    <div class="rule-list">
+                        <h4>Example Production Rules (from current graph):</h4>
+                        <ul id="rules-list">
+                            <!-- Will be populated by JavaScript -->
+                        </ul>
+                    </div>
+                    <p class="rule-note"><em>These rules define all possible state transitions. The agent's job is to find a sequence of rule applications that leads from the initial state to the goal state.</em></p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Route-Finding Production System | AI Lab Project</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
